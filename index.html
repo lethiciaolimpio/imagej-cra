@@ -1,0 +1,30 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>CRA • ImageJ</title>
+<style>body{margin:0;background:#edf4f3;font:15px system-ui;color:#143941}header{padding:8px}button,label{display:inline-block;background:#14656a;color:white;padding:9px;border:0;border-radius:5px;font:inherit;margin:2px}#desk{overflow:auto;height:82vh}small{display:block}</style>
+<header><b>CRA · ImageJ</b> <span id="status">Carregando Java…</span>
+<div hidden id="bar"><label>Abrir foto<input hidden type=file accept="image/*" id="photo"></label>
+<button id="sample">Teste AE e AC</button><button id="oval">Oval</button><button id="dup">Duplicate…</button><button id="gray">8-bit</button><button id="th">Threshold…</button><button id="wand">Versatile Wand</button><button id="opt">Tolerância</button><button id="measure">Measure</button>
+<small>Meça AE e depois AC. Deixe Include Holes desmarcado. Anote os valores antes de fechar.</small></div></header><div id="desk"></div>
+<script src="https://cjrtnc.leaningtech.com/4.2/loader.js"></script>
+<script>
+const msg=document.querySelector('#status');
+async function start(){
+await cheerpjInit();
+cheerpjCreateDisplay(Math.max(860,innerWidth-20),Math.max(600,innerHeight-125),desk);
+const base='/app'+location.pathname.replace(/[^/]*$/,'');
+const lib=await cheerpjRunLibrary(base+'ij.jar:'+base+'Versatile_Wand_Tool.jar');
+msg.textContent='Iniciando ImageJ…';
+const ImageJ=await lib.ij.ImageJ,IJ=await lib.ij.IJ,Tool=await lib.Versatile_Wand_Tool;
+const app=await new ImageJ();
+const tool=await new Tool();
+await tool.run('');
+msg.textContent='Versatile Wand 1.22';
+bar.hidden=false;
+sample.onclick=()=>IJ.open(base+'teste.png');
+oval.onclick=()=>IJ.setTool('oval');
+wand.onclick=async()=>IJ.setTool(await tool.getToolName());
+opt.onclick=()=>tool.showOptionsDialog();
+for(const [id,cmd] of [['dup','Duplicate...'],['gray','8-bit'],['th','Threshold...'],['measure','Measure']])document.getElementById(id).onclick=()=>IJ.doCommand(cmd);
+photo.onchange=async()=>{const f=photo.files[0];if(!f)return;const path='/str/'+Date.now()+'-'+f.name;(window.cheerpOSAddStringFile||window.cheerpjAddStringFile)(path,new Uint8Array(await f.arrayBuffer()));await IJ.open(path);photo.value=''};
+}
+start().catch(e=>{msg.textContent='Falha ao iniciar. '+e;console.error(e)})
+</script>
