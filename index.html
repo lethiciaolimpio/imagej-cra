@@ -2,8 +2,8 @@
 <style>body{margin:0;background:#edf4f3;font:15px system-ui;color:#143941}header{padding:8px}#bar button,#bar label{display:inline-block;background:#14656a;color:white;padding:9px;border:0;border-radius:5px;font:inherit;margin:2px}#desk{overflow:auto;height:82vh}small{display:block}</style>
 <header><b>CRA · ImageJ</b> <span id="status">Carregando Java…</span>
 <div hidden id="bar"><label>Abrir foto<input hidden type=file accept="image/*" id="photo"></label>
-<button id="sample">Teste AE e AC</button><button id="oval">Oval</button><button id="dup">Duplicate…</button><button id="gray">8-bit</button><button id="th">Threshold…</button><button id="wand">Versatile Wand</button><button id="opt">Tolerância</button><button id="measure">Measure</button>
-<small>Meça AE e depois AC. Deixe Include Holes desmarcado. Anote os valores antes de fechar.</small></div><small>Projeto didático independente · <a href="https://imagej.net/ij/">ImageJ — NIH</a> · <a href="https://imagej.net/ij/plugins/versatile-wand-tool/">Versatile Wand Tool — Michael Schmid</a> · <a href="https://cheerpj.com/">Built with CheerpJ</a></small></header><div id="desk"></div>
+<button id="sample">Teste AE e AC</button><button id="oval">Oval</button><button id="dup">Duplicate…</button><button id="gray">8-bit</button><button id="th">Threshold…</button><button id="bw">B&amp;W</button><button id="red">Red</button><button id="wand">Versatile Wand</button><button id="opt">Tolerância</button><button id="measure">Measure</button>
+<small>Threshold abre em B&amp;W. Para trocar a prévia, use B&amp;W ou Red acima. Meça AE e depois AC. Deixe Include Holes desmarcado. Anote os valores antes de fechar.</small></div><small>Projeto didático independente · <a href="https://imagej.net/ij/">ImageJ — NIH</a> · <a href="https://imagej.net/ij/plugins/versatile-wand-tool/">Versatile Wand Tool — Michael Schmid</a> · <a href="https://cheerpj.com/">Built with CheerpJ</a></small></header><div id="desk"></div>
 <script src="https://cjrtnc.leaningtech.com/4.2/loader.js"></script>
 <script>
 const msg=document.querySelector('#status');
@@ -18,6 +18,15 @@ const app=await new ImageJ();
 const tool=await new Tool();
 await tool.run('');
 msg.textContent='Versatile Wand 1.22';
+const Prefs=await lib.ij.Prefs;
+await Prefs.set("threshold.mode","1");
+async function preview(mode){
+ const TA=await lib.ij.plugin.frame.ThresholdAdjuster;
+ await Prefs.set("threshold.mode",mode==="B&W"?"1":"0");
+ await TA.setMode(mode);
+}
+document.getElementById('bw').onclick=()=>preview("B&W");
+document.getElementById('red').onclick=()=>preview("Red");
 bar.hidden=false;
 sample.onclick=()=>IJ.open(base+'teste.png');
 oval.onclick=()=>IJ.setTool('oval');
