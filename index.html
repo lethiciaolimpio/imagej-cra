@@ -62,7 +62,7 @@ body{margin:0;background:#f0efec;color:#272425;font:14px system-ui,sans-serif;--
 <div class="group"><button id="open" onclick="document.getElementById('photo').click()">Abrir foto</button><input hidden type=file accept="image/*" id="photo"><button id="sample">Teste AE e AC</button></div>
 <div class="group"><button id="oval">Oval</button><button id="dup">Duplicate…</button><button id="gray">8-bit</button></div>
 <div class="group"><button id="th">Threshold…</button><button id="bw">B&amp;W</button><button id="red">Red</button></div>
-<div class="group"><button id="paintBlack" title="Pincel preto para fechar contornos na cópia"><span aria-hidden="true" style="color:#000">●</span> Brush <span id="brushSize">2</span> px</button><button id="wand">Versatile Wand</button><button id="opt">Tolerância</button><button id="measure">Measure</button></div></nav></header>
+<div class="group"><button id="paintBlack" title="Pincel preto para fechar contornos na cópia"><span aria-hidden="true" style="color:#000">●</span> Brush 3 px</button><button id="wand">Versatile Wand</button><button id="opt">Tolerância</button><button id="measure">Measure</button></div></nav></header>
 <dialog id="about" aria-labelledby="aboutTitle"><form method="dialog"><button>Fechar</button></form>
 <h2 id="aboutTitle">Sobre o CRA Lab</h2>
 <p>Ambiente didático para medir as áreas da carne e do exsudado no papel-filtro com o ImageJ.</p>
@@ -76,16 +76,11 @@ body{margin:0;background:#f0efec;color:#272425;font:14px system-ui,sans-serif;--
 <p>RAMOS, Eduardo Mendes; GOMIDE, Lúcio Alberto de Miranda. <cite>Avaliação da qualidade de carnes: fundamentos e metodologias</cite>. 2. ed. Viçosa, MG: Editora UFV, 2017.</p>
 <p>Capítulo 7 · Textura, suculência e maciez da carne<br><strong>Protocolo 7.9</strong> · Perda de exsudato por pressão em papel-filtro, p. 301–304.</p>
 <a href="https://www.ufla.br/dcom/2017/07/03/professores-da-ufla-e-ufv-lancam-segunda-edicao-do-livro-avaliacao-da-qualidade-de-carnes-fundamentos-e-metodologias/" target="_blank" rel="noopener">Conheça o livro no portal da UFLA ↗︎</a>
-<h3>Pincel preto</h3>
-<fieldset style="border:1px solid #dedbd7;border-radius:8px"><legend>Espessura do próximo traço</legend>
-<label style="display:inline-block;padding:10px"><input type="radio" name="brushWidth" value="2" checked> 2 px · apostila</label>
-<label style="display:inline-block;padding:10px"><input type="radio" name="brushWidth" value="3"> 3 px</label></fieldset>
-<p>Feche esta janela e toque em <b>Brush</b> para ativar o pincel com a espessura escolhida.</p>
 <h3>Roteiro da aula</h3>
 <ol><li>Use <b>Abrir foto</b> e mantenha a resolução original. Com <b>Oval</b>, envolva a triplicata e escolha <b>Duplicate…</b>. Trabalhe na cópia.</li>
 <li>Selecione <b>8-bit</b> e <b>Threshold…</b>. Confira Default, B&amp;W e Dark background. Ajuste o controle superior entre 130 e 150 até obter contornos fechados. Use <b>Apply</b> e confira se os traços ficaram pretos sobre fundo branco.</li>
 <li>Em <b>Versatile Wand</b>, use <b>Tolerância</b> de 0 a 10 na imagem binária. A faixa de 80 a 105 vale apenas para a alternativa em RGB. Deixe <b>Include Holes</b> desmarcado.</li>
-<li>Se a seleção escapar por uma abertura, feche a falha com o pincel preto na cópia. Volte a <b>Versatile Wand</b> e confira o contorno. Se dois halos estiverem fundidos sem limite nítido, registre a perda da repetição.</li>
+<li>Se a seleção escapar por uma abertura, feche a falha com o pincel preto <b>Brush 3 px</b> na cópia. Volte a <b>Versatile Wand</b> e confira o contorno. Se dois halos estiverem fundidos sem limite nítido, registre a perda da repetição.</li>
 <li>Use <b>Measure</b> primeiro no halo de exsudado (AE) e depois no disco de carne (AC). Registre os três pares na aba <b>Coleta_CRA</b>. Se AE &lt; AC, confira a ordem em Results antes de corrigir qualquer valor.</li>
 <li>Depois de conferir as seis leituras, feche a cópia com <b>Don't Save</b>. Confira o CV na aba <b>Resumo</b>.</li></ol>
 <details><summary>Indicadores da planilha</summary>
@@ -100,7 +95,6 @@ body{margin:0;background:#f0efec;color:#272425;font:14px system-ui,sans-serif;--
 <div id="desk"></div>
 <script>
 function showInfo(){const info=document.getElementById('about');info.showModal();info.scrollTop=0}
-document.querySelectorAll('input[name="brushWidth"]').forEach(input=>input.onchange=()=>document.getElementById('brushSize').textContent=input.value);
 document.getElementById('profileCopy').innerHTML=document.getElementById('profiles').innerHTML;
 new ResizeObserver(([entry])=>document.body.style.setProperty('--head',entry.target.offsetHeight+'px')).observe(document.getElementById('top'));
 </script>
@@ -133,12 +127,11 @@ document.getElementById('paintBlack').onclick=async function(){
  this.disabled=true;
  try {
   const Brush=await lib.ij.plugin.tool.BrushTool;
-  const width=Number(document.querySelector('input[name="brushWidth"]:checked').value);
-  await Prefs.set('brush.width',String(width));
+  await Prefs.set('brush.width','3');
   await Prefs.set('brush.overlay','false');
   const pen=await new Brush();
   await pen.run('');
-  await Brush.setBrushWidth(width);
+  await Brush.setBrushWidth(3);
   await IJ.setForegroundColor(0,0,0);
   await IJ.setTool(await pen.getToolName());
  } catch(err){console.error(err);alert('Não foi possível ativar o pincel. Confira se o ImageJ terminou de carregar.')}
